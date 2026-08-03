@@ -48,6 +48,15 @@ export class AuthService implements IAuthService {
         return this.buildAuthResponse(user._id.toString(), user.email);
     }
 
+    async refreshTokens(userId: string): Promise<AuthResponse<UserResponseDTO>> {
+        const user = await this.usersService.findById(userId);
+        if (!user) {
+            throw new UnauthorizedException(ERROR_MESSAGES.AUTH.INVALID_CREDENTIALS);
+        }
+
+        return this.buildAuthResponse(user._id.toString(), user.email);
+    }
+
 
 
 
