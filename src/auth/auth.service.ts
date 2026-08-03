@@ -9,6 +9,8 @@ import { ERROR_MESSAGES } from '../common/constants/error-messages.constant';
 import { HASHING_SERVICE } from '../common/services/hashing/hashing.di.token';
 import type { IHashingService } from '../common/services/hashing/hashing.interface';
 import { LoginDto } from './dto/login.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { ConfigService } from '@nestjs/config';
 
 @Injectable()
@@ -55,6 +57,25 @@ export class AuthService implements IAuthService {
         }
 
         return this.buildAuthResponse(user._id.toString(), user.email);
+    }
+
+    async forgotPassword(dto: ForgotPasswordDto): Promise<{ email: string }> {
+        const user = await this.usersService.findByEmail(dto.email);
+        if (!user) {
+            throw new NotFoundException(ERROR_MESSAGES.USER.NOT_FOUND);
+        }
+
+        return { email: user.email };
+    }
+
+    async resetPassword(dto: ResetPasswordDto): Promise<void> {
+        const user = await this.usersService.findByEmail(dto.email);
+        if (!user) {
+            throw new NotFoundException(ERROR_MESSAGES.USER.NOT_FOUND);
+        }
+
+        const hashedPassword = await this.hashingService.hash(dto.newPassword);
+        await this.usersService.updatePassword(dto.email, hashedPassword);
     }
 
 

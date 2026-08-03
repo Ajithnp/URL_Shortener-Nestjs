@@ -23,4 +23,8 @@ export class UsersService implements IUsersService {
     return this.usersRepository.findById(id);
   }
 
+  async updatePassword(email: string, hashedPassword: string): Promise<UserDocument | null> {
+    return this.usersRepository.findOneAndUpdate({ email }, { password: hashedPassword });
+  }
+
 }

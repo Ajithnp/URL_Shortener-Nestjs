@@ -7,6 +7,8 @@ export const SUCCESS_MESSAGES = {
         LOGGED_IN: 'Logged in successfully',
         LOGGED_OUT: 'Logged out successfully',
         TOKEN_REFRESHED: 'Token refreshed successfully',
+        FORGOT_PASSWORD_EMAIL: 'Email verified. You may now reset your password.',
+        PASSWORD_RESET: 'Password reset successfully',
     },
     LINK: {
         CREATED: 'Short link created successfully',

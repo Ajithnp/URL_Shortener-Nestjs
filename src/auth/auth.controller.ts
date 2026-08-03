@@ -5,6 +5,8 @@ import type { IAuthService } from './interfaces/auth-service.interface';
 import { AUTH_SERVICE } from './interfaces/auth-di.tokens';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { ForgotPasswordDto } from './dto/forgot-password.dto';
+import { ResetPasswordDto } from './dto/reset-password.dto';
 import { AccessTokenGuard } from './guards/access-token.guard';
 import { RefreshTokenGuard } from './guards/refresh-token.guard';
 import { clearAuthCookie, setAuthCookie } from 'src/common/utils/cookie.util';
@@ -66,6 +68,27 @@ export class AuthController {
             message: SUCCESS_MESSAGES.AUTH.TOKEN_REFRESHED,
             accessToken: result.accessToken,
             user: result.user,
+        };
+    }
+
+    @Post('forgot-password')
+    @HttpCode(HttpStatus.OK)
+    async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
+        const result = await this.authService.forgotPassword(forgotPasswordDto);
+
+        return {
+            message: SUCCESS_MESSAGES.AUTH.FORGOT_PASSWORD_EMAIL,
+            email: result.email,
+        };
+    }
+
+    @Post('reset-password')
+    @HttpCode(HttpStatus.OK)
+    async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
+        await this.authService.resetPassword(resetPasswordDto);
+
+        return {
+            message: SUCCESS_MESSAGES.AUTH.PASSWORD_RESET,
         };
     }
 
