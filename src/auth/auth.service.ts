@@ -1,4 +1,4 @@
-import { Inject, Injectable, ConflictException, UnauthorizedException } from '@nestjs/common';
+import { Inject, Injectable, ConflictException, UnauthorizedException, NotFoundException } from '@nestjs/common';
 import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import { IAuthService } from './interfaces/auth-service.interface';
 import type { AuthResponse, UserResponseDTO } from './interfaces/auth-response.interface';
@@ -34,7 +34,21 @@ export class AuthService implements IAuthService {
         return this.buildAuthResponse(user._id.toString(), user.email);
     }
 
- 
+    async login(dto: LoginDto): Promise<AuthResponse<UserResponseDTO>> {
+        const user = await this.usersService.findByEmail(dto.email);
+        if (!user) {
+            throw new NotFoundException(ERROR_MESSAGES.USER.NOT_FOUND);
+        }
+
+        const passwordMatches = await this.hashingService.compare(dto.password, user.password);
+        if (!passwordMatches) {
+            throw new UnauthorizedException(ERROR_MESSAGES.AUTH.INVALID_CREDENTIALS);
+        }
+
+        return this.buildAuthResponse(user._id.toString(), user.email);
+    }
+
+
 
 
     private async buildAuthResponse(userId: string, email: string): Promise<AuthResponse<UserResponseDTO>> {
