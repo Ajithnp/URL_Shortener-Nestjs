@@ -37,10 +37,17 @@ export class LinksController {
   @Get(':shortCode')
   @Redirect()
   async redirect(@Param('shortCode') shortCode: string) {
-    
+
     const originalUrl = await this.linksService.resolveAndTrack(shortCode);
     return { url: originalUrl, statusCode: HttpStatus.FOUND };
   }
 
+  @Delete(':id')
+  @UseGuards(AccessTokenGuard)
+  @HttpCode(HttpStatus.OK)
+  async remove(@Param('id') id: string, @Request() req) {
+    await this.linksService.remove(id, req.user.userId);
+    return { message: SUCCESS_MESSAGES.LINK.DELETED };
+  }
 
 }

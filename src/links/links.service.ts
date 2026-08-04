@@ -59,6 +59,14 @@ export class LinksService implements ILinksService {
     return link.originalUrl;
   }
 
+  async remove(id: string, userId: string) {
+    const link = await this.linksRepository.findOne({ _id: id, userId });
+    if (!link) {
+      throw new NotFoundException(ERROR_MESSAGES.LINK.NOT_FOUND);
+    }
+    await this.linksRepository.deleteById(id);
+  }
+
 
   private mapToResponseDto(link: LinkDocument): LinkResponseDto {
     const baseUrl = this.config.get<string>('app.baseUrl');
