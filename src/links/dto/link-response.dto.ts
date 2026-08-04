@@ -6,3 +6,11 @@ export class LinkResponseDto {
   clicks: number;
   createdAt: Date;
 }
+
+export class PaginatedLinksResponseDto {
+  links: LinkResponseDto[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}

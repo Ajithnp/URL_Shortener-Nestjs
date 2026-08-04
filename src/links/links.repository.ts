@@ -18,12 +18,14 @@ export class LinksRepository extends BaseRepository<LinkDocument> implements ILi
         return this.linkModel.findOne({ shortCode }).exec();
     }
 
-    findAllByUser(userId: string): Promise<LinkDocument[]> {
-        return this.model.find({ userId }).sort({ createdAt: -1 }).exec();
+    async findAllByUser(userId: string, page: number, limit: number): Promise<{ links: LinkDocument[]; total: number }> {
+        const skip = (page - 1) * limit;
+        const [links, total] = await Promise.all([
+            this.model.find({ userId }).sort({ createdAt: -1 }).skip(skip).limit(limit).exec(),
+            this.model.countDocuments({ userId }).exec(),
+        ]);
+        return { links, total };
     }
 
-    async incrementClicks(id: string): Promise<void> {
-        await this.model.updateOne({ _id: id }, { $inc: { clicks: 1 } }).exec();
-    }
 
 }

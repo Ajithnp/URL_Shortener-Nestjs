@@ -5,7 +5,7 @@ import { ILinksService } from './interfaces/links-service.interface';
 import type { ILinksRepository } from './interfaces/links-repository.interface';
 import { LINKS_REPOSITORY } from './interfaces/links.di.tokens';
 import { CreateLinkDto } from './dto/create-link.dto';
-import { LinkResponseDto } from './dto/link-response.dto';
+import { LinkResponseDto, PaginatedLinksResponseDto } from './dto/link-response.dto';
 import * as crypto from 'crypto';
 import { ERROR_MESSAGES } from '../common/constants/error-messages.constant';
 import { LinkDocument } from './entities/link.entity';
@@ -35,6 +35,17 @@ export class LinksService implements ILinksService {
     });
 
     return this.mapToResponseDto(newLink);
+  }
+
+  async findAllForUser(userId: string, page: number, limit: number): Promise<PaginatedLinksResponseDto> {
+    const { links, total } = await this.linksRepository.findAllByUser(userId, page, limit);
+    return {
+      links: links.map((link) => this.mapToResponseDto(link)),
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit) || 1,
+    };
   }
 
 

@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, Delete, Inject, UseGuards, Request, Redirect, HttpStatus, HttpCode } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, Delete, Inject, UseGuards, Request, Redirect, HttpStatus, HttpCode, Query } from '@nestjs/common';
 import { CreateLinkDto } from './dto/create-link.dto';
 import type { ILinksService } from './interfaces/links-service.interface';
 import { LINKS_SERVICE } from './interfaces/links.di.tokens';
@@ -17,6 +17,21 @@ export class LinksController {
   async create(@Body() createLinkDto: CreateLinkDto, @Request() req) {
     const link = await this.linksService.create(createLinkDto, req.user.userId);
     return link;
+  }
+
+  @Get()
+  @UseGuards(AccessTokenGuard)
+  findAll(
+    @Request() req,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    const pageNumber = Math.max(1, parseInt(page || '1', 10) || 1);
+    const limitNumber = Math.max(1, Math.min(100, parseInt(limit || '10', 10) || 10));
+
+    const links = this.linksService.findAllForUser(req.user.userId, pageNumber, limitNumber);
+    return links;
+
   }
 
 
