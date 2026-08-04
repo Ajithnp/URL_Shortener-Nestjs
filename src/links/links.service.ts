@@ -48,6 +48,17 @@ export class LinksService implements ILinksService {
     };
   }
 
+  async resolveAndTrack(shortCode: string): Promise<string> {
+    const link = await this.linksRepository.findByShortCode(shortCode);
+    if (!link) {
+      throw new NotFoundException(ERROR_MESSAGES.LINK.NOT_FOUND);
+    }
+
+    this.linksRepository.incrementClicks(link._id.toString());
+
+    return link.originalUrl;
+  }
+
 
   private mapToResponseDto(link: LinkDocument): LinkResponseDto {
     const baseUrl = this.config.get<string>('app.baseUrl');

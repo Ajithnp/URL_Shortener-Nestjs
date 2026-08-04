@@ -27,5 +27,9 @@ export class LinksRepository extends BaseRepository<LinkDocument> implements ILi
         return { links, total };
     }
 
+    async incrementClicks(id: string): Promise<void> {
+        await this.model.updateOne({ _id: id }, { $inc: { clicks: 1 } }).exec();
+    }
+
 
 }

@@ -34,5 +34,13 @@ export class LinksController {
 
   }
 
+  @Get(':shortCode')
+  @Redirect()
+  async redirect(@Param('shortCode') shortCode: string) {
+    
+    const originalUrl = await this.linksService.resolveAndTrack(shortCode);
+    return { url: originalUrl, statusCode: HttpStatus.FOUND };
+  }
+
 
 }
