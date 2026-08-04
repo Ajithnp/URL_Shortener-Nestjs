@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { PassportModule } from '@nestjs/passport';
 import { UsersModule } from '../users/users.module';
 import { HashingModule } from '../common/services/hashing.module';
 import { AuthController } from './auth.controller';
@@ -11,6 +12,7 @@ import { RefreshTokenStrategy } from './strategies/refresh-token.strategy';
 
 @Module({
   imports: [
+    PassportModule,
     UsersModule,
     HashingModule,
     JwtModule.register({})

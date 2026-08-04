@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import configuration from './config/configuration';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './auth/auth.module';
+import { LinksModule } from './links/links.module';
 
 
 @Module({
@@ -12,7 +13,8 @@ import { AuthModule } from './auth/auth.module';
       load: [configuration],
     }),
     DatabaseModule,
-    AuthModule
+    AuthModule,
+    LinksModule
   ],
 })
 export class AppModule {}
