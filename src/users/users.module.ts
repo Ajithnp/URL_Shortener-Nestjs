@@ -5,11 +5,10 @@ import { User, UserSchema } from './entities/user.entity';
 import { USERS_REPOSITORY, USERS_SERVICE } from './interfaces/di.tokens';
 import { UsersService } from './users.service';
 
-@Module({// class configuration 
+@Module({
+  // class configuration
   imports: [
-    MongooseModule.forFeature([
-        { name: User.name, schema: UserSchema }
-    ]),
+    MongooseModule.forFeature([{ name: User.name, schema: UserSchema }]),
   ],
   providers: [
     { provide: USERS_SERVICE, useClass: UsersService },

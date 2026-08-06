@@ -11,8 +11,16 @@ export class UsersService implements IUsersService {
     private readonly usersRepository: IUsersRepository,
   ) {}
 
-  async create(email: string, hashedPassword: string): Promise<UserDocument> {
-    return this.usersRepository.create({ email, password: hashedPassword });
+  async create(
+    name: string,
+    email: string,
+    hashedPassword: string,
+  ): Promise<UserDocument> {
+    return this.usersRepository.create({
+      name,
+      email,
+      password: hashedPassword,
+    });
   }
 
   async findByEmail(email: string): Promise<UserDocument | null> {
@@ -23,8 +31,13 @@ export class UsersService implements IUsersService {
     return this.usersRepository.findById(id);
   }
 
-  async updatePassword(email: string, hashedPassword: string): Promise<UserDocument | null> {
-    return this.usersRepository.findOneAndUpdate({ email }, { password: hashedPassword });
+  async updatePassword(
+    email: string,
+    hashedPassword: string,
+  ): Promise<UserDocument | null> {
+    return this.usersRepository.findOneAndUpdate(
+      { email },
+      { password: hashedPassword },
+    );
   }
-
 }
