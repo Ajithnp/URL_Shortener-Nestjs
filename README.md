@@ -18,81 +18,138 @@
     <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
   <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
 </p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
 
-## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+# 🚀 URL Shortener - Server (Backend API)
 
-## Project setup
+A robust RESTful API built with **NestJS**, **MongoDB (Mongoose)**, and **TypeScript**. Handles URL shortcode generation, click tracking analytics, dynamic URL redirection, and secure JWT-based user authentication using HTTP-only cookies.
 
-```bash
-$ pnpm install
+---
+
+## 🔗 Related Repository
+
+- **Frontend Application (React):** [URL Shortener Client Repository](https://github.com/Ajithnp/URL_Shortener-Client)
+
+---
+
+## ✨ Features
+
+- 🔐 **Authentication & Authorization**:
+  - Registration, Login, Logout routines.
+  - Dual token architecture: Access Tokens paired with Refresh Tokens stored in **HTTP-Only Cookies** for protection against XSS attacks.
+  - Passport JWT Strategies & custom NestJS Guards (`JwtAuthGuard`, `JwtRefreshGuard`).
+- ✂️ **Link Management**:
+  - Unique short code generation algorithm.
+  - Owner-restricted link listing with pagination and link deletion.
+- ⚡ **Dynamic Redirection**:
+  - Fast short code resolution and HTTP redirection to target destination URL.
+  - Real-time click count tracking on redirection.
+- 🛡️ **Validation & Error Handling**:
+  - Global validation pipe using `class-validator` and `class-transformer`.
+  - Standardized JSON API responses and custom exception filters.
+
+---
+
+## 🛠️ Tech Stack
+
+- **Framework**: NestJS (v11)
+- **Language**: TypeScript
+- **Database**: MongoDB + Mongoose ODM
+- **Security & Auth**: Passport.js (`passport-jwt`), Bcrypt, `cookie-parser`
+- **Package Manager**: `pnpm`
+
+---
+
+## 📁 Project Architecture
+
+```text
+src/
+├── auth/                # Authentication module (JWT, Strategies, Guards, Controllers)
+├── common/              # Global Interceptors, Filters, Constants, Decorators
+├── config/              # Environment configuration & Schema validation
+├── database/            # Mongoose MongoDB connection module
+├── links/               # Links module (Controller, Service, Schema, Repository, DTOs)
+└── users/               # Users module (User schema, Service, Repository)
 ```
 
-## Compile and run the project
+---
 
-```bash
-# development
-$ pnpm run start
+## ⚙️ Environment Setup
 
-# watch mode
-$ pnpm run start:dev
+Create a `.env` file in the root of the `server` directory:
 
-# production mode
-$ pnpm run start:prod
+```env
+PORT=3000
+MONGO_URI=mongodb://localhost:27017/url_shortener
+JWT_ACCESS_SECRET=your_jwt_access_secret_key_here
+JWT_REFRESH_SECRET=your_jwt_refresh_secret_key_here
+JWT_ACCESS_EXPIRES_IN=15m
+JWT_REFRESH_EXPIRES_IN=7d
+BASE_URL=http://localhost:3000
+CLIENT_URL=http://localhost:5173
 ```
 
-## Run tests
+---
 
-```bash
-# unit tests
-$ pnpm run test
+## 📦 Getting Started
 
-# e2e tests
-$ pnpm run test:e2e
+### Prerequisites
 
-# test coverage
-$ pnpm run test:cov
-```
+- Node.js `>= 18.x`
+- `pnpm` package manager
+- MongoDB instance running locally or via MongoDB Atlas
 
-## Deployment
+### Installation
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+1. Clone the server repository:
+   ```bash
+   git clone <server-repo-url>
+   cd server
+   ```
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+2. Install dependencies:
+   ```bash
+   pnpm install
+   ```
 
-```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
-```
+3. Run the NestJS server:
+   ```bash
+   # Development mode (watch)
+   pnpm run start:dev
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+   # Production mode
+   pnpm run start:prod
+   ```
+   The backend server will run at **`http://localhost:3000`**.
 
-## Resources
+4. Run tests:
+   ```bash
+   pnpm run test
+   ```
 
-Check out a few resources that may come in handy when working with NestJS:
+5. Lint code:
+   ```bash
+   pnpm run lint
+   ```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+---
 
-## Support
+## 🛰️ API Endpoints Reference
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+### 🔐 Authentication (`/api/v1/auth`)
 
-## Stay in touch
+| Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/register` | Register a new user | Public |
+| `POST` | `/login` | Authenticate user & receive tokens | Public |
+| `POST` | `/refresh` | Refresh access token via HTTP-only cookie | Public |
+| `POST` | `/logout` | Clear refresh cookie & log user out | Public |
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+### 🔗 Links Management (`/api/v1/links`)
 
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+| Method | Endpoint | Description | Access |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/` | Shorten a target URL | Private (JWT) |
+| `GET` | `/` | Fetch user's shortened links (paginated) | Private (JWT) |
+| `GET` | `/:shortCode` | Resolve short code & redirect to original URL | Public |
+| `DELETE` | `/:id` | Delete a shortened link by ID | Private (JWT) |
