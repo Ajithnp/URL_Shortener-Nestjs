@@ -1,15 +1,28 @@
-import { Inject, Injectable, NotFoundException, ConflictException, InternalServerErrorException } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  NotFoundException,
+  InternalServerErrorException,
+} from '@nestjs/common';
 import { Types } from 'mongoose';
 import { ConfigService } from '@nestjs/config';
 import { ILinksService } from './interfaces/links-service.interface';
 import type { ILinksRepository } from './interfaces/links-repository.interface';
 import { LINKS_REPOSITORY } from './interfaces/links.di.tokens';
 import { CreateLinkDto } from './dto/create-link.dto';
-import { LinkResponseDto, PaginatedLinksResponseDto } from './dto/link-response.dto';
+import {
+  LinkResponseDto,
+  PaginatedLinksResponseDto,
+} from './dto/link-response.dto';
 import * as crypto from 'crypto';
 import { ERROR_MESSAGES } from '../common/constants/error-messages.constant';
 import { LinkDocument } from './entities/link.entity';
-import { ATTEMPTS, MAX_COLLISION_ATTEMPTS, SHORT_URL_LENGTH } from 'src/common/constants/constants';
+import {
+  ATTEMPTS,
+  LINKS,
+  MAX_COLLISION_ATTEMPTS,
+  SHORT_URL_LENGTH,
+} from '../common/constants/constants';
 
 @Injectable()
 export class LinksService implements ILinksService {
@@ -17,11 +30,13 @@ export class LinksService implements ILinksService {
     @Inject(LINKS_REPOSITORY)
     private readonly linksRepository: ILinksRepository,
     private readonly config: ConfigService,
-  ) { }
+  ) {}
 
   async create(dto: CreateLinkDto, userId: string): Promise<LinkResponseDto> {
-
-    const existingLink = await this.linksRepository.findOne({ originalUrl: dto.originalUrl });
+    const existingLink = await this.linksRepository.findOne({
+      userId: userId,
+      originalUrl: dto.originalUrl,
+    });
     if (existingLink) {
       return this.mapToResponseDto(existingLink);
     }
@@ -37,8 +52,17 @@ export class LinksService implements ILinksService {
     return this.mapToResponseDto(newLink);
   }
 
-  async findAllForUser(userId: string, page: number, limit: number): Promise<PaginatedLinksResponseDto> {
-    const { links, total } = await this.linksRepository.findAllByUser(userId, page, limit);
+  async findAllForUser(
+    userId: string,
+    page: number,
+    limit: number,
+  ): Promise<PaginatedLinksResponseDto> {
+    const { links, total } = await this.linksRepository.findAllByUser(
+      userId,
+      page,
+      limit,
+    );
+
     return {
       links: links.map((link) => this.mapToResponseDto(link)),
       total,
@@ -54,32 +78,33 @@ export class LinksService implements ILinksService {
       throw new NotFoundException(ERROR_MESSAGES.LINK.NOT_FOUND);
     }
 
-    this.linksRepository.incrementClicks(link._id.toString());
+    await this.linksRepository.incrementClicks(link._id.toString());
 
     return link.originalUrl;
   }
 
   async remove(id: string, userId: string) {
-    const link = await this.linksRepository.findOne({ _id: id, userId });
+    const link = await this.linksRepository.findOne({
+      _id: new Types.ObjectId(id),
+      userId: new Types.ObjectId(userId),
+    });
     if (!link) {
       throw new NotFoundException(ERROR_MESSAGES.LINK.NOT_FOUND);
     }
     await this.linksRepository.deleteById(id);
   }
 
-
   private mapToResponseDto(link: LinkDocument): LinkResponseDto {
     const baseUrl = this.config.get<string>('app.baseUrl');
     return {
       id: link._id.toString(),
       originalUrl: link.originalUrl,
-      shortUrl: `${baseUrl}/${link.shortCode}`,
+      shortUrl: `${baseUrl}${LINKS}/${link.shortCode}`,
       shortCode: link.shortCode,
       clicks: link.clicks,
       createdAt: link.createdAt,
     };
   }
-
 
   private async generateUniqueShortCode(longUrl: string): Promise<string> {
     let attempt = ATTEMPTS;
@@ -106,7 +131,7 @@ export class LinksService implements ILinksService {
 
     // If a unique code cannot be found after multiple attempts, throw an error
     throw new InternalServerErrorException(
-      ERROR_MESSAGES.LINK.UNIQUE_CODE_GENERATION_ERROR
+      ERROR_MESSAGES.LINK.UNIQUE_CODE_GENERATION_ERROR,
     );
   }
 }

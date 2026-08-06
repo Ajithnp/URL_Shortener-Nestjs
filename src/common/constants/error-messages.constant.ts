@@ -10,10 +10,11 @@ export const ERROR_MESSAGES = {
   LINK: {
     NOT_FOUND: 'Link not found',
     INVALID_URL: 'Please provide a valid URL',
-    UNIQUE_CODE_GENERATION_ERROR: 'Could not generate a unique short link. Please try again.'
+    UNIQUE_CODE_GENERATION_ERROR:
+      'Could not generate a unique short link. Please try again.',
+    CREATE_FAILED: 'Failed to create link in database',
   },
   COMMON: {
     INTERNAL_ERROR: 'Something went wrong. Please try again later',
   },
 } as const;
-

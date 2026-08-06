@@ -16,4 +16,4 @@ import { LinksRepository } from './links.repository';
     { provide: LINKS_REPOSITORY, useClass: LinksRepository },
   ],
 })
-export class LinksModule { }
+export class LinksModule {}

@@ -6,10 +6,11 @@ import { IUsersRepository } from './interfaces/users-repository.interface';
 import { User, UserDocument } from './entities/user.entity';
 
 @Injectable()
-export class UsersRepository extends BaseRepository<UserDocument> implements IUsersRepository {
-  constructor(
-    @InjectModel(User.name) private userModel: Model<UserDocument>,
-  ) {
+export class UsersRepository
+  extends BaseRepository<UserDocument>
+  implements IUsersRepository
+{
+  constructor(@InjectModel(User.name) private userModel: Model<UserDocument>) {
     super(userModel);
   }
 

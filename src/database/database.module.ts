@@ -8,11 +8,19 @@ const logger = new Logger('Database');
   imports: [
     MongooseModule.forRootAsync({
       imports: [ConfigModule],
-      useFactory: async (configService: ConfigService) => ({
+      useFactory: (configService: ConfigService) => ({
         uri: configService.get<string>('mongoUri'),
-        connectionFactory: (connection) => {
-          connection.on('connected', () => logger.log('Database connected successfully'));
-          connection.on('error', (error) => logger.error(`Database connection error: ${error.message || error}`));
+        connectionFactory: (connection: {
+          on: (event: string, cb: (err?: { message?: string }) => void) => void;
+        }) => {
+          connection.on('connected', () =>
+            logger.log('Database connected successfully'),
+          );
+          connection.on('error', (error?: { message?: string }) =>
+            logger.error(
+              `Database connection error: ${error?.message || 'Unknown error'}`,
+            ),
+          );
           return connection;
         },
       }),

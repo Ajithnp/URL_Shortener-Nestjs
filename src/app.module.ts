@@ -5,16 +5,15 @@ import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './auth/auth.module';
 import { LinksModule } from './links/links.module';
 
-
 @Module({
   imports: [
     ConfigModule.forRoot({
-      isGlobal: true,// Makes the ConfigService available across all modules
+      isGlobal: true, // Makes the ConfigService available across all modules
       load: [configuration],
     }),
     DatabaseModule,
     AuthModule,
-    LinksModule
+    LinksModule,
   ],
 })
 export class AppModule {}

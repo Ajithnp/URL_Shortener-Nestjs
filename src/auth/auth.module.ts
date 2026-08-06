@@ -9,20 +9,14 @@ import { JwtModule } from '@nestjs/jwt';
 import { AccessTokenStrategy } from './strategies/access-token.strategy';
 import { RefreshTokenStrategy } from './strategies/refresh-token.strategy';
 
-
 @Module({
-  imports: [
-    PassportModule,
-    UsersModule,
-    HashingModule,
-    JwtModule.register({})
-  ],
+  imports: [PassportModule, UsersModule, HashingModule, JwtModule.register({})],
   controllers: [AuthController],
   providers: [
     { provide: AUTH_SERVICE, useClass: AuthService },
     AccessTokenStrategy,
     RefreshTokenStrategy,
   ],
-  exports: [AUTH_SERVICE]
+  exports: [AUTH_SERVICE],
 })
 export class AuthModule {}

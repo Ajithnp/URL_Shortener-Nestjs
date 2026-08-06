@@ -6,10 +6,13 @@ interface CookieOptionsOverride {
   path?: string;
 }
 
-const buildCookieOptions = (maxAge: number, override?: CookieOptionsOverride) => ({
+const buildCookieOptions = (
+  maxAge: number,
+  override?: CookieOptionsOverride,
+) => ({
   httpOnly: true,
   secure: isProduction,
-  sameSite: (isProduction ? 'none' : 'lax') as 'none' | 'lax',
+  sameSite: isProduction ? 'none' : 'lax',
   path: override?.path ?? '/',
   maxAge,
 });

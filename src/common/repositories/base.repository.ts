@@ -21,11 +21,18 @@ export abstract class BaseRepository<T> implements IBaseRepository<T> {
   }
 
   async updateById(id: string, data: UpdateQuery<T>): Promise<T | null> {
-    return await this.model.findByIdAndUpdate(id, data, { returnDocument: 'after' }).exec();
+    return await this.model
+      .findByIdAndUpdate(id, data, { returnDocument: 'after' })
+      .exec();
   }
 
-  async findOneAndUpdate(filter: QueryFilter<T>, data: UpdateQuery<T>): Promise<T | null> {
-    return await this.model.findOneAndUpdate(filter, data, { returnDocument: 'after' }).exec();
+  async findOneAndUpdate(
+    filter: QueryFilter<T>,
+    data: UpdateQuery<T>,
+  ): Promise<T | null> {
+    return await this.model
+      .findOneAndUpdate(filter, data, { returnDocument: 'after' })
+      .exec();
   }
 
   async deleteById(id: string): Promise<T | null> {
