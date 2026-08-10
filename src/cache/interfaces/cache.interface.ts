@@ -4,3 +4,8 @@ export interface ICacheService {
   exists(key: string): Promise<number>;
   del(key: string): Promise<void>;
 }
+
+export interface CachedLink {
+  id: string;
+  originalUrl: string;
+}

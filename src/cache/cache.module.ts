@@ -1,8 +1,14 @@
 import { Module } from '@nestjs/common';
 import { RedisService } from './redis-cache.service';
+import { CACHE_SERVICE } from './interfaces/cache.di.token';
 
 @Module({
-  providers: [RedisService],
-  exports: [RedisService],
+  providers: [
+    {
+      provide: CACHE_SERVICE,
+      useClass: RedisService,
+    },
+  ],
+  exports: [CACHE_SERVICE],
 })
-export class RedisModule {}
+export class CacheModule {}

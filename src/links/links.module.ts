@@ -5,10 +5,12 @@ import { MongooseModule } from '@nestjs/mongoose';
 import { Link, LinkSchema } from './entities/link.entity';
 import { LINKS_REPOSITORY, LINKS_SERVICE } from './interfaces/links.di.tokens';
 import { LinksRepository } from './links.repository';
+import { CacheModule } from '../cache/cache.module';
 
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: Link.name, schema: LinkSchema }]),
+    CacheModule,
   ],
   controllers: [LinksController],
   providers: [

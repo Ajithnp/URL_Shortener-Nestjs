@@ -4,7 +4,7 @@ import configuration from './config/configuration';
 import { DatabaseModule } from './database/database.module';
 import { AuthModule } from './auth/auth.module';
 import { LinksModule } from './links/links.module';
-import { RedisModule } from './cache/cache.module';
+import { CacheModule } from './cache/cache.module';
 
 @Module({
   imports: [
@@ -13,7 +13,7 @@ import { RedisModule } from './cache/cache.module';
       load: [configuration],
     }),
     DatabaseModule,
-    RedisModule,
+    CacheModule,
     AuthModule,
     LinksModule,
   ],
