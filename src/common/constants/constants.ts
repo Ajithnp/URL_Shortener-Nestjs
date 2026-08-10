@@ -6,4 +6,5 @@ export const LINK_CACHE_TTL = 3600; // 1 hour in seconds
 
 export const CACHE_KEYS = {
   link: (shortCode: string) => `link:${shortCode}`,
+  blackList: (token: string) => `blacklist:${token}`,
 };
