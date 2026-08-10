@@ -43,7 +43,7 @@ export class LinksService implements ILinksService {
 
   async create(dto: CreateLinkDto, userId: string): Promise<LinkResponseDto> {
     const existingLink = await this.linksRepository.findOne({
-      userId: userId,
+      userId: new Types.ObjectId(userId),
       originalUrl: dto.originalUrl,
     });
     if (existingLink) {
