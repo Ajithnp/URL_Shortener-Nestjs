@@ -9,13 +9,16 @@ interface CookieOptionsOverride {
 const buildCookieOptions = (
   maxAge: number,
   override?: CookieOptionsOverride,
-) => ({
-  httpOnly: true,
-  secure: isProduction,
-  sameSite: isProduction ? 'none' : 'lax',
-  path: override?.path ?? '/',
-  maxAge,
-});
+) => {
+  const sameSite: 'none' | 'lax' = isProduction ? 'none' : 'lax';
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite,
+    path: override?.path ?? '/',
+    maxAge,
+  };
+};
 
 export const setAuthCookie = (
   res: Response,
