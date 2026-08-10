@@ -14,4 +14,8 @@ export const SUCCESS_MESSAGES = {
     CREATED: 'Short link created successfully',
     DELETED: 'Link deleted successfully',
   },
+  REDIS: {
+    CONNECTED: 'Redis connected successfully',
+    ERROR: 'Redis connection error',
+  },
 } as const;
