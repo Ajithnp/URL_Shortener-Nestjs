@@ -8,7 +8,7 @@ export class Link {
   @Prop({ required: true })
   originalUrl: string;
 
-  @Prop({ required: true, unique: true, index: true }) // prevents collisions at db level
+  @Prop({ required: true, unique: true, index: true })
   shortCode: string;
 
   @Prop({ required: true, type: Types.ObjectId, ref: 'User' })
@@ -22,3 +22,5 @@ export class Link {
 }
 
 export const LinkSchema = SchemaFactory.createForClass(Link);
+
+LinkSchema.index({ userId: 1, originalUrl: 1 }, { unique: true });

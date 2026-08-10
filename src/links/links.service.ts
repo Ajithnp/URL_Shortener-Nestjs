@@ -19,10 +19,17 @@ import { ERROR_MESSAGES } from '../common/constants/error-messages.constant';
 import { LinkDocument } from './entities/link.entity';
 import {
   ATTEMPTS,
+  CACHE_KEYS,
   LINKS,
+  LINK_CACHE_TTL,
   MAX_COLLISION_ATTEMPTS,
   SHORT_URL_LENGTH,
 } from '../common/constants/constants';
+import type {
+  CachedLink,
+  ICacheService,
+} from '../cache/interfaces/cache.interface';
+import { CACHE_SERVICE } from '../cache/interfaces/cache.di.token';
 
 @Injectable()
 export class LinksService implements ILinksService {
@@ -30,11 +37,13 @@ export class LinksService implements ILinksService {
     @Inject(LINKS_REPOSITORY)
     private readonly linksRepository: ILinksRepository,
     private readonly config: ConfigService,
+    @Inject(CACHE_SERVICE)
+    private readonly cacheService: ICacheService,
   ) {}
 
   async create(dto: CreateLinkDto, userId: string): Promise<LinkResponseDto> {
     const existingLink = await this.linksRepository.findOne({
-      userId: userId,
+      userId: new Types.ObjectId(userId),
       originalUrl: dto.originalUrl,
     });
     if (existingLink) {
@@ -73,11 +82,26 @@ export class LinksService implements ILinksService {
   }
 
   async resolveAndTrack(shortCode: string): Promise<string> {
+    const cacheKey = CACHE_KEYS.link(shortCode);
+
+    const cached = await this.cacheService.get<CachedLink>(cacheKey);
+    if (cached) {
+      await this.linksRepository.incrementClicks(cached.id);
+
+      return cached.originalUrl;
+    }
+
     const link = await this.linksRepository.findByShortCode(shortCode);
     if (!link) {
       throw new NotFoundException(ERROR_MESSAGES.LINK.NOT_FOUND);
     }
 
+    const cachedLink: CachedLink = {
+      id: link._id.toString(),
+      originalUrl: link.originalUrl,
+    };
+
+    await this.cacheService.set(cacheKey, cachedLink, LINK_CACHE_TTL);
     await this.linksRepository.incrementClicks(link._id.toString());
 
     return link.originalUrl;

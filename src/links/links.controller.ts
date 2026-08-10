@@ -17,8 +17,9 @@ import type { Response as ExpressResponse } from 'express';
 import { CreateLinkDto } from './dto/create-link.dto';
 import type { ILinksService } from './interfaces/links-service.interface';
 import { LINKS_SERVICE } from './interfaces/links.di.tokens';
-import { AccessTokenGuard } from '../auth/guards/access-token.guard';
+import { AccessTokenGuard as AuthGuard } from '../auth/guards/access-token.guard';
 import { SUCCESS_MESSAGES } from 'src/common/constants/success-messages.constant';
+import { SkipThrottle } from '@nestjs/throttler';
 
 interface RequestWithUser {
   user: {
@@ -27,6 +28,7 @@ interface RequestWithUser {
   };
 }
 
+@SkipThrottle()
 @Controller('links')
 export class LinksController {
   constructor(
@@ -35,7 +37,8 @@ export class LinksController {
   ) {}
 
   @Post()
-  @UseGuards(AccessTokenGuard)
+  @SkipThrottle({ default: false })
+  @UseGuards(AuthGuard)
   async create(
     @Body() createLinkDto: CreateLinkDto,
     @Request() req: RequestWithUser,
@@ -45,7 +48,7 @@ export class LinksController {
   }
 
   @Get()
-  @UseGuards(AccessTokenGuard)
+  @UseGuards(AuthGuard)
   findAll(
     @Request() req: RequestWithUser,
     @Query('page') page?: string,
@@ -78,7 +81,7 @@ export class LinksController {
   }
 
   @Delete(':id')
-  @UseGuards(AccessTokenGuard)
+  @UseGuards(AuthGuard)
   @HttpCode(HttpStatus.OK)
   async remove(@Param('id') id: string, @Request() req: RequestWithUser) {
     await this.linksService.remove(id, req.user.userId);

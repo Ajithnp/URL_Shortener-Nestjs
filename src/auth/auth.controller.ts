@@ -27,6 +27,9 @@ import {
   REFRESH_TOKEN_PATH,
 } from 'src/common/constants/cookie';
 import { SUCCESS_MESSAGES } from 'src/common/constants/success-messages.constant';
+import { AccessTokenGuard as AuthGuard } from './guards/access-token.guard';
+import { Throttle } from '@nestjs/throttler';
+import { RATE_LIMITER } from 'src/common/constants/constants';
 
 @Controller('auth')
 export class AuthController {
@@ -35,6 +38,9 @@ export class AuthController {
     private readonly authService: IAuthService,
   ) {}
 
+  @Throttle({
+    default: { limit: RATE_LIMITER.limit.limit4, ttl: RATE_LIMITER.ttl.ttl30s },
+  })
   @Post('register')
   async register(
     @Body() registerDto: RegisterDto,
@@ -59,6 +65,9 @@ export class AuthController {
     };
   }
 
+  @Throttle({
+    default: { limit: RATE_LIMITER.limit.limit4, ttl: RATE_LIMITER.ttl.ttl30s },
+  })
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(
@@ -111,18 +120,9 @@ export class AuthController {
     };
   }
 
-  @Post('logout')
-  @HttpCode(HttpStatus.OK)
-  logout(@Response({ passthrough: true }) res: ExpressResponse) {
-    clearAuthCookie(res, REFRESH_TOKEN_COOKIE, {
-      path: REFRESH_TOKEN_PATH,
-    });
-
-    return {
-      message: SUCCESS_MESSAGES.AUTH.LOGGED_OUT,
-    };
-  }
-
+  @Throttle({
+    default: { limit: RATE_LIMITER.limit.limit4, ttl: RATE_LIMITER.ttl.ttl30s },
+  })
   @Post('forgot-password')
   @HttpCode(HttpStatus.OK)
   async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
@@ -134,6 +134,9 @@ export class AuthController {
     };
   }
 
+  @Throttle({
+    default: { limit: RATE_LIMITER.limit.limit4, ttl: RATE_LIMITER.ttl.ttl30s },
+  })
   @Post('reset-password')
   @HttpCode(HttpStatus.OK)
   async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
@@ -141,6 +144,30 @@ export class AuthController {
 
     return {
       message: SUCCESS_MESSAGES.AUTH.PASSWORD_RESET,
+    };
+  }
+
+  @UseGuards(AuthGuard)
+  @Post('logout')
+  @HttpCode(HttpStatus.OK)
+  async logout(
+    @Req() req: ExpressRequest,
+    @Response({ passthrough: true }) res: ExpressResponse,
+  ) {
+    const accessToken = req.headers.authorization?.replace('Bearer ', '') ?? '';
+    const cookies = req.cookies as
+      Record<string, string | undefined> | undefined;
+
+    const refreshToken = cookies?.[REFRESH_TOKEN_COOKIE];
+
+    await this.authService.logout(accessToken, refreshToken);
+
+    clearAuthCookie(res, REFRESH_TOKEN_COOKIE, {
+      path: REFRESH_TOKEN_PATH,
+    });
+
+    return {
+      message: SUCCESS_MESSAGES.AUTH.LOGGED_OUT,
     };
   }
 }
