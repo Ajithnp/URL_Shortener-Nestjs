@@ -140,7 +140,9 @@ export class AuthService implements IAuthService {
     return { accessToken, refreshToken };
   }
 
-  private async blacklistToken(token: string): Promise<void> {
+  private async blacklistToken(token?: string): Promise<void> {
+    if (!token) return;
+
     const decoded = this.jwtService.decode<{ exp?: number }>(token);
 
     if (!decoded?.exp) return;

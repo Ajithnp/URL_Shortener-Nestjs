@@ -12,14 +12,16 @@ export class TokenBlacklistService implements ITokenBlacklistService {
   ) {}
 
   async blacklist(token: string, ttlMs: number): Promise<void> {
-    if (ttlMs <= 0) return;
+    const ttlSeconds = Math.ceil(ttlMs / 1000);
+    if (ttlSeconds <= 0) return;
 
-    await this.cacheService.set(CACHE_KEYS.blackList(token), '1', ttlMs);
+    await this.cacheService.set(CACHE_KEYS.blackList(token), '1', ttlSeconds);
   }
 
   async isBlacklisted(token: string): Promise<boolean> {
-    const result = await this.cacheService.exists(CACHE_KEYS.blackList(token));
-
-    return result === 1;
+    const result = await this.cacheService.get<string>(
+      CACHE_KEYS.blackList(token),
+    );
+    return result === '1';
   }
 }

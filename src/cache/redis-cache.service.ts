@@ -10,7 +10,7 @@ export class RedisService implements ICacheService, OnModuleDestroy {
   private readonly redis: RedisType;
 
   constructor(private readonly configService: ConfigService) {
-    const redisUrl = configService.get<string>('redis.url');
+    const redisUrl = configService.get<string>('redis.uri');
     this.redis = new Redis(redisUrl!);
 
     this.redis.on('connect', () => {

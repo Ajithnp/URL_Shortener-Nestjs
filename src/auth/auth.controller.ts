@@ -24,7 +24,6 @@ import { clearAuthCookie, setAuthCookie } from 'src/common/utils/cookie.util';
 import {
   REFRESH_TOKEN_COOKIE,
   REFRESH_TOKEN_MAX_AGE,
-  REFRESH_TOKEN_PATH,
 } from 'src/common/constants/cookie';
 import { SUCCESS_MESSAGES } from 'src/common/constants/success-messages.constant';
 import { AccessTokenGuard as AuthGuard } from './guards/access-token.guard';
@@ -53,9 +52,6 @@ export class AuthController {
       REFRESH_TOKEN_COOKIE,
       result.refreshToken,
       REFRESH_TOKEN_MAX_AGE,
-      {
-        path: REFRESH_TOKEN_PATH,
-      },
     );
 
     return {
@@ -81,9 +77,6 @@ export class AuthController {
       REFRESH_TOKEN_COOKIE,
       result.refreshToken,
       REFRESH_TOKEN_MAX_AGE,
-      {
-        path: REFRESH_TOKEN_PATH,
-      },
     );
 
     return {
@@ -96,22 +89,9 @@ export class AuthController {
   @UseGuards(RefreshTokenGuard)
   @Post('refresh')
   @HttpCode(HttpStatus.OK)
-  async refreshTokens(
-    @Req() req: ExpressRequest,
-    @Response({ passthrough: true }) res: ExpressResponse,
-  ) {
+  async refreshTokens(@Req() req: ExpressRequest) {
     const { userId } = req.user as { userId: string };
     const result = await this.authService.refreshTokens(userId);
-
-    setAuthCookie(
-      res,
-      REFRESH_TOKEN_COOKIE,
-      result.refreshToken,
-      REFRESH_TOKEN_MAX_AGE,
-      {
-        path: REFRESH_TOKEN_PATH,
-      },
-    );
 
     return {
       message: SUCCESS_MESSAGES.AUTH.TOKEN_REFRESHED,
@@ -162,9 +142,7 @@ export class AuthController {
 
     await this.authService.logout(accessToken, refreshToken);
 
-    clearAuthCookie(res, REFRESH_TOKEN_COOKIE, {
-      path: REFRESH_TOKEN_PATH,
-    });
+    clearAuthCookie(res, REFRESH_TOKEN_COOKIE);
 
     return {
       message: SUCCESS_MESSAGES.AUTH.LOGGED_OUT,
