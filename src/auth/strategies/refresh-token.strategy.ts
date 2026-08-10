@@ -3,7 +3,10 @@ import { PassportStrategy } from '@nestjs/passport';
 import { Strategy } from 'passport-jwt';
 import { Request } from 'express';
 import { ConfigService } from '@nestjs/config';
-import { JwtPayload } from '../interfaces/auth-response.interface';
+import {
+  JwtPayload,
+  ValidatedUser,
+} from '../interfaces/auth-response.interface';
 import { ERROR_MESSAGES } from 'src/common/constants/error-messages.constant';
 
 @Injectable()
@@ -26,13 +29,13 @@ export class RefreshTokenStrategy extends PassportStrategy(
     });
   }
 
-  validate(req: Request, payload: JwtPayload) {
+  validate(req: Request, payload: JwtPayload): ValidatedUser {
     const cookies = req.cookies as
       Record<string, string | undefined> | undefined;
     const refreshToken = cookies?.['refreshToken'];
     if (!refreshToken) {
       throw new UnauthorizedException(ERROR_MESSAGES.AUTH.INVALID_CREDENTIALS);
     }
-    return { userId: payload.sub, email: payload.email, refreshToken };
+    return { userId: payload.sub, email: payload.email };
   }
 }
