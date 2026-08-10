@@ -22,3 +22,5 @@ export class Link {
 }
 
 export const LinkSchema = SchemaFactory.createForClass(Link);
+
+LinkSchema.index({ userId: 1, originalUrl: 1 }, { unique: true });
