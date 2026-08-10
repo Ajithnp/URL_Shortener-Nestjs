@@ -21,6 +21,8 @@ import { LoginDto } from './dto/login.dto';
 import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { ConfigService } from '@nestjs/config';
+import { TOKEN_BLACKLIST_SERVICE } from './../common/services/token-blacklist/token-blacklist.di.token';
+import type { ITokenBlacklistService } from './../common/services/token-blacklist/token-blacklist.interface';
 
 @Injectable()
 export class AuthService implements IAuthService {
@@ -29,6 +31,8 @@ export class AuthService implements IAuthService {
     private readonly usersService: IUsersService,
     @Inject(HASHING_SERVICE)
     private readonly hashingService: IHashingService,
+    @Inject(TOKEN_BLACKLIST_SERVICE)
+    private readonly tokenBlacklistService: ITokenBlacklistService,
     private readonly jwtService: JwtService,
     private readonly config: ConfigService,
   ) {}
@@ -94,6 +98,13 @@ export class AuthService implements IAuthService {
     await this.usersService.updatePassword(dto.email, hashedPassword);
   }
 
+  async logout(accessToken: string, refreshToken: string) {
+    await Promise.all([
+      this.blacklistToken(refreshToken),
+      this.blacklistToken(accessToken),
+    ]);
+  }
+
   private async buildAuthResponse(
     userId: string,
     email: string,
@@ -127,5 +138,15 @@ export class AuthService implements IAuthService {
       }),
     ]);
     return { accessToken, refreshToken };
+  }
+
+  private async blacklistToken(token: string): Promise<void> {
+    const decoded = this.jwtService.decode<{ exp?: number }>(token);
+
+    if (!decoded?.exp) return;
+
+    const ttlMs = decoded.exp * 1000 - Date.now();
+
+    await this.tokenBlacklistService.blacklist(token, ttlMs);
   }
 }

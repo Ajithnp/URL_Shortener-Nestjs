@@ -10,4 +10,5 @@ export interface IAuthService {
   refreshTokens(userId: string): Promise<AuthResponse<UserResponseDTO>>;
   forgotPassword(dto: ForgotPasswordDto): Promise<{ email: string }>;
   resetPassword(dto: ResetPasswordDto): Promise<void>;
+  logout(accessToken: string, refreshToken?: string): Promise<void>;
 }
