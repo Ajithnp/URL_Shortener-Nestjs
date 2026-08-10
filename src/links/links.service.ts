@@ -115,7 +115,9 @@ export class LinksService implements ILinksService {
     if (!link) {
       throw new NotFoundException(ERROR_MESSAGES.LINK.NOT_FOUND);
     }
+
     await this.linksRepository.deleteById(id);
+    await this.cacheService.del(CACHE_KEYS.link(link.shortCode));
   }
 
   private mapToResponseDto(link: LinkDocument): LinkResponseDto {
@@ -135,7 +137,6 @@ export class LinksService implements ILinksService {
 
     // Set a maximum number of attempts to prevent an infinite loop
     while (attempt < MAX_COLLISION_ATTEMPTS) {
-      // Salted hash: add the attempt number as a "salt" to ensure a different hash each time
       const salt = attempt > 0 ? String(attempt) : '';
       const hash = crypto
         .createHash('sha256')
