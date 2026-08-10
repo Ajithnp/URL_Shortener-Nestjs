@@ -19,6 +19,7 @@ import type { ILinksService } from './interfaces/links-service.interface';
 import { LINKS_SERVICE } from './interfaces/links.di.tokens';
 import { AccessTokenGuard as AuthGuard } from '../auth/guards/access-token.guard';
 import { SUCCESS_MESSAGES } from 'src/common/constants/success-messages.constant';
+import { SkipThrottle } from '@nestjs/throttler';
 
 interface RequestWithUser {
   user: {
@@ -27,6 +28,7 @@ interface RequestWithUser {
   };
 }
 
+@SkipThrottle()
 @Controller('links')
 export class LinksController {
   constructor(
@@ -35,6 +37,7 @@ export class LinksController {
   ) {}
 
   @Post()
+  @SkipThrottle({ default: false })
   @UseGuards(AuthGuard)
   async create(
     @Body() createLinkDto: CreateLinkDto,

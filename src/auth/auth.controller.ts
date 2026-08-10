@@ -28,6 +28,8 @@ import {
 } from 'src/common/constants/cookie';
 import { SUCCESS_MESSAGES } from 'src/common/constants/success-messages.constant';
 import { AccessTokenGuard as AuthGuard } from './guards/access-token.guard';
+import { Throttle } from '@nestjs/throttler';
+import { RATE_LIMITER } from 'src/common/constants/constants';
 
 @Controller('auth')
 export class AuthController {
@@ -36,6 +38,9 @@ export class AuthController {
     private readonly authService: IAuthService,
   ) {}
 
+  @Throttle({
+    default: { limit: RATE_LIMITER.limit.limit4, ttl: RATE_LIMITER.ttl.ttl30s },
+  })
   @Post('register')
   async register(
     @Body() registerDto: RegisterDto,
@@ -60,6 +65,9 @@ export class AuthController {
     };
   }
 
+  @Throttle({
+    default: { limit: RATE_LIMITER.limit.limit4, ttl: RATE_LIMITER.ttl.ttl30s },
+  })
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(
@@ -112,6 +120,9 @@ export class AuthController {
     };
   }
 
+  @Throttle({
+    default: { limit: RATE_LIMITER.limit.limit4, ttl: RATE_LIMITER.ttl.ttl30s },
+  })
   @Post('forgot-password')
   @HttpCode(HttpStatus.OK)
   async forgotPassword(@Body() forgotPasswordDto: ForgotPasswordDto) {
@@ -123,6 +134,9 @@ export class AuthController {
     };
   }
 
+  @Throttle({
+    default: { limit: RATE_LIMITER.limit.limit4, ttl: RATE_LIMITER.ttl.ttl30s },
+  })
   @Post('reset-password')
   @HttpCode(HttpStatus.OK)
   async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
