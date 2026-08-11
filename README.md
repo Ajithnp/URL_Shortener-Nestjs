@@ -22,7 +22,7 @@
 
 # 🚀 URL Shortener - Server (Backend API)
 
-A robust RESTful API built with **NestJS**, **MongoDB (Mongoose)**, and **TypeScript**. Handles URL shortcode generation, click tracking analytics, dynamic URL redirection, and secure JWT-based user authentication using HTTP-only cookies.
+A robust RESTful API built with **NestJS**, **MongoDB Atlas (Mongoose)**, **Redis Cloud**, and **TypeScript**. Handles URL shortcode generation, click tracking analytics, dynamic URL redirection, rate limiting, token blacklisting, and secure JWT-based user authentication using HTTP-only cookies.
 
 ---
 
@@ -34,19 +34,26 @@ A robust RESTful API built with **NestJS**, **MongoDB (Mongoose)**, and **TypeSc
 
 ## ✨ Features
 
-- 🔐 **Authentication & Authorization**:
-  - Registration, Login, Logout routines.
-  - Dual token architecture: Access Tokens paired with Refresh Tokens stored in **HTTP-Only Cookies** for protection against XSS attacks.
+- 🔐 **Authentication & Security**:
+  - Registration, Login, and Logout flows.
+  - Dual token architecture: Access Tokens paired with Refresh Tokens stored in **HTTP-Only Cookies** for defense against XSS attacks.
   - Passport JWT Strategies & custom NestJS Guards (`JwtAuthGuard`, `JwtRefreshGuard`).
+  - **Token Blacklisting**: Redis-backed token revocation mechanism to blacklist invalidated access and refresh tokens upon user logout.
+- ⚡ **Caching & Performance**:
+  - **Redis Cloud Integration**: Integrated Redis Cloud as a high-performance cache layer for rapid URL lookups and state management.
+- 🛡️ **Rate Limiting & Protection**:
+  - **Rate Limiting**: Integrated `@nestjs/throttler` guard to prevent API abuse, brute-force login attempts, and DDoS attacks.
 - ✂️ **Link Management**:
   - Unique short code generation algorithm.
   - Owner-restricted link listing with pagination and link deletion.
-- ⚡ **Dynamic Redirection**:
+- 🔀 **Dynamic Redirection**:
   - Fast short code resolution and HTTP redirection to target destination URL.
   - Real-time click count tracking on redirection.
-- 🛡️ **Validation & Error Handling**:
+- 📋 **Validation & Error Handling**:
   - Global validation pipe using `class-validator` and `class-transformer`.
   - Standardized JSON API responses and custom exception filters.
+- 🤖 **AI-Assisted Development**:
+  - Developed using AI-assisted workflows with **Claude AI**, significantly saving development time, accelerating feature implementation, and scaffolding clean boilerplate code.
 
 ---
 
@@ -54,8 +61,10 @@ A robust RESTful API built with **NestJS**, **MongoDB (Mongoose)**, and **TypeSc
 
 - **Framework**: NestJS (v11)
 - **Language**: TypeScript
-- **Database**: MongoDB + Mongoose ODM
+- **Database**: MongoDB Atlas (Cloud Database) + Mongoose ODM
+- **Caching & Revocation**: Redis Cloud (`ioredis`)
 - **Security & Auth**: Passport.js (`passport-jwt`), Bcrypt, `cookie-parser`
+- **Rate Limiting**: `@nestjs/throttler`
 - **Package Manager**: `pnpm`
 
 ---
@@ -64,10 +73,11 @@ A robust RESTful API built with **NestJS**, **MongoDB (Mongoose)**, and **TypeSc
 
 ```text
 src/
-├── auth/                # Authentication module (JWT, Strategies, Guards, Controllers)
+├── auth/                # Authentication module (JWT, Strategies, Guards, Controllers, Blacklist)
+├── cache/               # Redis Cloud caching module & service
 ├── common/              # Global Interceptors, Filters, Constants, Decorators
 ├── config/              # Environment configuration & Schema validation
-├── database/            # Mongoose MongoDB connection module
+├── database/            # Mongoose MongoDB Atlas connection module
 ├── links/               # Links module (Controller, Service, Schema, Repository, DTOs)
 └── users/               # Users module (User schema, Service, Repository)
 ```
@@ -80,13 +90,18 @@ Create a `.env` file in the root of the `server` directory:
 
 ```env
 PORT=3000
-MONGO_URI=mongodb://localhost:27017/url_shortener
-JWT_ACCESS_SECRET=your_jwt_access_secret_key_here
-JWT_REFRESH_SECRET=your_jwt_refresh_secret_key_here
+NODE_ENV=development
+FRONTEND_URL=http://localhost:5173
+MONGO_URI=mongodb+srv://<username>:<password>@cluster.mongodb.net/url_shortener?retryWrites=true&w=majority
+REDIS_URI=redis://:<password>@<redis-cloud-host>:<port>
+JWT_ACCESS_TOKEN_SECRET=your_jwt_access_secret_key_here
 JWT_ACCESS_EXPIRES_IN=15m
+JWT_REFRESH_TOKEN_SECRET=your_jwt_refresh_secret_key_here
 JWT_REFRESH_EXPIRES_IN=7d
 BASE_URL=http://localhost:3000
-CLIENT_URL=http://localhost:5173
+SHORT_CODE_LENGTH=6
+BCRYPT_SALT_ROUNDS=10
+PASSWORD_HASH_SECRET=your_password_hash_secret
 ```
 
 ---
@@ -97,7 +112,8 @@ CLIENT_URL=http://localhost:5173
 
 - Node.js `>= 18.x`
 - `pnpm` package manager
-- MongoDB instance running locally or via MongoDB Atlas
+- **MongoDB Atlas** database cluster (or local instance)
+- **Redis Cloud** database instance (or local Redis server)
 
 ### Installation
 
